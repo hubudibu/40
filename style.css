@@ -11,7 +11,11 @@ body {
 }
 
 button {
+  font-size: 15px;
+  font-weight: bold;
+  padding: 0.5em;
   margin-bottom: 2em;
+  border: 5px outset;
 }
 
 h1, h2 {
