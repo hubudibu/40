@@ -1,16 +1,41 @@
-const ctx = new AudioContext();
-let src;
+const button = document.getElementById("hang");
 
-async function start(url) {
-  const buf = await ctx.decodeAudioData(await (await fetch(url)).arrayBuffer());
+const ctx = new AudioContext();
+let buffer = null;   // decoded once
+let src = null;
+
+async function load(url) {
+  if (buffer) return;
+  const res = await fetch(url);
+  buffer = await ctx.decodeAudioData(await res.arrayBuffer());
+}
+
+function play() {
   src = ctx.createBufferSource();
-  src.buffer = buf;
+  src.buffer = buffer;
   src.loop = true;
-  // optional: src.loopStart = 0.0; src.loopEnd = buf.duration;
   src.connect(ctx.destination);
   src.start();
 }
 
-// autoplay policy: call from a click/tap handler
-const button = document.getElementById("hang");
-button.onclick = async () => { await ctx.resume(); start('ani40loop.mp3'); };
+function stop() {
+  src.stop();
+  src.disconnect();
+  src = null;
+}
+
+button.onclick = async () => {
+  await ctx.resume();            // autoplay policy
+  if (src) {
+    stop();
+    button.textContent = 'Play';
+  } else {
+    button.disabled = true;      // guard against double-click during load
+    await load('ani40loop.mp3');
+    button.disabled = false;
+    play();
+    button.textContent = 'Stop';
+  }
+};
+
+window.addEventListener('pagehide', () => ctx.close());
