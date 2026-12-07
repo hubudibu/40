@@ -28,13 +28,13 @@ button.onclick = async () => {
   await ctx.resume();            // autoplay policy
   if (src) {
     stop();
-    button.textContent = 'Play';
+    button.textContent = 'HANGGAL';
   } else {
     button.disabled = true;      // guard against double-click during load
     await load('ani40loop.mp3');
     button.disabled = false;
     play();
-    button.textContent = 'Stop';
+    button.textContent = 'HANG NÉLKÜL';
   }
 };
 
